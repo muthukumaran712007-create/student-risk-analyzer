@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><div><h2>{{student.student_name}}</h2><p class="text-muted mb-0">{{student.student_id}}</p></div><span class="badge fs-5 risk-{{student.risk_level.split()[0]|lower}}">{{student.risk_level}}</span></div>
+<div class="row g-3"><div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Overall Marks</small><h2>{{"%.1f"|format(student.average_marks)}}%</h2></div></div></div>
+<div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Attendance</small><h2>{{"%.1f"|format(student.attendance)}}%</h2></div></div></div>
+<div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Current Risk</small><h2>{{student.risk_level}}</h2></div></div></div>
+<div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><h4>Subject Marks</h4><table class="table">{% for subject,mark in marks.items() %}<tr><td>{{subject}}</td><td class="fw-bold">{{mark}}%</td></tr>{% endfor %}</table></div></div></div>
+<div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><h4>Risk Factors</h4><ul>{% for f in factors %}<li class="mb-2">{{f}}</li>{% endfor %}</ul><h5>Recommendation</h5><p>{% if student.risk_level == "High Risk" %}Meet a faculty mentor, improve attendance, and focus on weak subjects.{% elif student.risk_level == "Medium Risk" %}Improve the weaker indicator(s) to move toward the low-risk category.{% else %}Maintain consistent marks and attendance.{% endif %}</p></div></div></div></div>
+<a href="{{url_for('index')}}" class="btn btn-primary mt-3">Back to Dashboard</a>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4"><div><h1 class="fw-bold">Academic Dashboard</h1><p class="text-muted mb-0">Analyze marks and attendance and identify students needing attention.</p></div></div>
+<div class="row g-3 mb-4">
+{% for label,value,cls in [("Total Students",stats.total,"primary"),("Low Risk",stats.low,"success"),("Medium Risk",stats.medium,"warning"),("High Risk",stats.high,"danger")] %}
+<div class="col-6 col-lg-3"><div class="card stat-card border-0 shadow-sm"><div class="card-body"><small class="text-muted">{{label}}</small><div class="display-6 fw-bold text-{{cls}}">{{value}}</div></div></div></div>{% endfor %}
+<div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Average Marks</small><h3>{{stats.avg_marks}}%</h3></div></div></div>
+<div class="col-md-6"><div class="card border-0 shadow-sm"><div class="card-body"><small class="text-muted">Average Attendance</small><h3>{{stats.avg_attendance}}%</h3></div></div></div>
+</div>
+
+<div class="card border-0 shadow-sm mb-4"><div class="card-body">
+<h4 class="mb-3">Risk Threshold Settings</h4>
+<form method="post" action="{{ url_for('update_settings') }}" class="row g-3 align-items-end">
+<div class="col-md-3"><label class="form-label">High Risk Marks</label><input name="high_risk_marks" type="number" min="0" max="100" step="0.1" class="form-control" value="{{settings.high_risk_marks}}" required></div>
+<div class="col-md-3"><label class="form-label">Low Risk Marks</label><input name="low_risk_marks" type="number" min="0" max="100" step="0.1" class="form-control" value="{{settings.low_risk_marks}}" required></div>
+<div class="col-md-3"><label class="form-label">Minimum Attendance %</label><input name="attendance_threshold" type="number" min="0" max="100" step="0.1" class="form-control" value="{{settings.attendance_threshold}}" required></div>
+<div class="col-md-3"><button class="btn btn-primary w-100">Apply Thresholds</button></div>
+</form><small class="text-muted">Changing these values automatically recalculates every student's risk level and reasons.</small>
+</div></div>
+
+<div class="card border-0 shadow-sm"><div class="card-body">
+<div class="row g-2 mb-3"><div class="col-md-5"><input id="search" class="form-control" placeholder="Search by ID or name..."></div><div class="col-md-3"><select id="riskFilter" class="form-select"><option>All</option><option>Low Risk</option><option>Medium Risk</option><option>High Risk</option></select></div></div>
+<div class="table-responsive"><table class="table align-middle" id="studentTable"><thead><tr><th>ID</th><th>Name</th><th>Average</th><th>Attendance</th><th>Risk</th><th>Factors</th><th>Actions</th></tr></thead><tbody>
+{% for s in students %}<tr data-risk="{{s.risk_level}}" data-search="{{s.student_id}} {{s.student_name}}">
+<td>{{s.student_id}}</td><td class="fw-semibold">{{s.student_name}}</td><td>{{"%.1f"|format(s.average_marks)}}%</td><td>{{"%.1f"|format(s.attendance)}}%</td>
+<td><span class="badge risk-{{s.risk_level.split()[0]|lower}}">{{s.risk_level}}</span></td>
+<td><ul class="small mb-0">{% for f in json.loads(s.risk_factors) %}<li>{{f}}</li>{% endfor %}</ul></td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-primary" href="{{url_for('student_details',student_db_id=s.id)}}">View</a> <a class="btn btn-sm btn-outline-secondary" href="{{url_for('edit_student',student_db_id=s.id)}}">Edit</a>
+<form method="post" action="{{url_for('delete_student',student_db_id=s.id)}}" class="d-inline" onsubmit="return confirm('Delete this student?')"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td>
+</tr>{% endfor %}</tbody></table></div>
+</div></div>
+{% endblock %}
